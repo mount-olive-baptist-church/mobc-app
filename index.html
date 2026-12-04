@@ -41,7 +41,7 @@ a{color:var(--plum2)}button{font:inherit;color:inherit}
 .tsize{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:10px;color:#fff;min-width:48px;min-height:44px;font-weight:700;cursor:pointer}
 </style>
 <header class="top"><div class="in">
-  <img src="icons/icon-192.png" width="44" height="44" alt="" style="border-radius:12px;flex:none">
+  <img src="icons/logo.png" width="48" height="46" alt="Mount Olive Baptist Church logo" style="flex:none">
   <div><b>Mount Olive</b><small>Baptist Church · Hackensack</small></div>
   <button class="tsize" id="tsize" aria-pressed="false" aria-label="Larger text">A+</button>
 </div></header>
@@ -200,6 +200,7 @@ h2{font-size:26px;margin:6px 0 12px}
 </section>
 
 <section class="view" id="v-about">
+  <img src="icons/logo.png" width="160" height="154" alt="Mount Olive Baptist Church, established July 2, 1889, Hackensack, NJ" style="display:block;margin:4px auto 12px">
   <h2>Mount Olive Baptist Church</h2>
   <p><b id="tagline"></b><br><span class="muted" id="since"></span></p>
   <p>A Christ-centered community focused on worship, spiritual growth, service and justice. Whether this is your first visit or you have worshiped with us for years, you are welcome here, in person or online.</p>
@@ -270,6 +271,13 @@ h2{font-size:26px;margin:6px 0 12px}
 <section class="view" id="v-office">
   <h2>Church office tools</h2>
   <div id="officeBox"></div>
+</section>
+
+<section class="view" id="v-securitycheck">
+  <h2>Security check</h2>
+  <p>Sign in with a <b>new test account</b> (status "pending", no role), then tap the button. Every line should say <b>Blocked</b>.</p>
+  <button class="btn gold" id="scRun" type="button">Run the security check</button>
+  <div id="scOut" class="card" style="margin-top:12px"><p class="muted">Results appear here.</p></div>
 </section>
 </main>
 

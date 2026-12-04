@@ -5,7 +5,7 @@ window.MOBC = {
   name: "Mount Olive Baptist Church",
   shortName: "Mount Olive",
   tagline: "A Place Where Love Abides and Faith Grows",
-  since: "Since 1889",
+  since: "Established July 2, 1889",
   pastor: "Rev. Dr. John O. Page, Senior Pastor",
   firstLady: "First Lady Celia Page",
   address: "260 Central Avenue, Hackensack, NJ 07601",

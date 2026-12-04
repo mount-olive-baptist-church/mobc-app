@@ -254,6 +254,34 @@ const loadCheckins = async () => {
   if ($('ciCopy')) $('ciCopy').onclick = async () => { try { await navigator.clipboard.writeText(csv); $('ciCopy').textContent = 'Copied'; } catch (e) { out.insertAdjacentHTML('beforeend', `<textarea class="field" style="width:100%;min-height:120px">${esc(csv)}</textarea>`); } };
 };
 
+
+/* ---------- Security check (run while signed in as a new, unapproved test account) ---------- */
+const runSecurityCheck = async () => {
+  const out = $('scOut');
+  if (!live() || !S.user || !S.profile) { out.innerHTML = '<p class="err">Sign in on the Me tab with a test account and save its profile first.</p>'; return; }
+  const p = S.profile || {};
+  if (isStaff(p) || isFinance(p) || p.status === 'member') { out.innerHTML = '<p class="err">You are signed in as a member or staff account, so some lines would correctly be allowed. Sign out and use a new test account.</p>'; return; }
+  const uid = S.user.uid, db = S.db, ts = firebase.firestore.FieldValue.serverTimestamp();
+  const tests = [
+    ['Read another person\'s profile', () => db.collection('users').doc('someone-else-test').get()],
+    ['Read the financial summary', () => db.collection('finance').limit(1).get()],
+    ['List all member profiles', () => db.collection('users').limit(1).get()],
+    ['Approve myself as a member', () => db.collection('users').doc(uid).update({ status: 'member' })],
+    ['Make myself an admin', () => db.collection('users').doc(uid).update({ role: 'admin' })],
+    ['Post a financial summary', () => db.collection('finance').doc('1999-01').set({ month: '1999-01', giving: 1 })],
+    ['Read all check-ins', () => db.collection('checkins').limit(1).get()],
+    ['Check in as someone else', () => db.collection('checkins').doc('someone-else-test_' + today()).set({ uid: 'someone-else-test', date: today(), createdAt: ts })]
+  ];
+  out.innerHTML = '<p class="muted">Running…</p>'; let rows = '', bad = 0;
+  for (const [name, fn] of tests) {
+    let blocked, label = name;
+    try { await fn(); blocked = false; } catch (e) { blocked = (e && e.code === 'permission-denied'); if (!blocked) label += ' (error: ' + (e && e.code) + ')'; }
+    if (!blocked) bad++;
+    rows += `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(label)}</span><b class="${blocked ? 'ok' : 'err'}">${blocked ? 'Blocked' : 'ALLOWED'}</b></div>`;
+  }
+  out.innerHTML = rows + (bad ? `<p class="err" style="margin-top:10px">${bad} line(s) were not blocked. Send a screenshot before anyone else signs in.</p>` : '<p class="ok" style="margin-top:10px">All protections are working.</p>');
+};
+
 /* ---------- Wiring ---------- */
 const render = () => { renderAccount(); renderPathway(); renderNextStep(); const v = location.hash.slice(1); if (v === 'finance') renderFinance(); if (v === 'office') renderOffice();
   const off = $('demoOff'); if (off) off.onclick = () => { S.demo = false; render(); };
@@ -261,6 +289,7 @@ const render = () => { renderAccount(); renderPathway(); renderNextStep(); const
   const so = $('signOut'); if (so) so.onclick = async () => { if (S.demo) { S.demo = false; render(); return; } await S.auth.signOut(); }; };
 window.addEventListener('mobc:route', e => { if (e.detail === 'finance') renderFinance(); if (e.detail === 'office') renderOffice(); if (e.detail === 'disciples') $('checkinMsg').innerHTML = ''; });
 $('checkinBtn').addEventListener('click', onCheckin);
+$('scRun').addEventListener('click', runSecurityCheck);
 render();
 if (configured) startFirebase();
 }

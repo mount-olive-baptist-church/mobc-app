@@ -89,8 +89,8 @@ load(); setInterval(load, (C.refreshSeconds || 60) * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 
 /* Routing on the hash */
-const views = ['home', 'watch', 'give', 'prayer', 'events', 'online', 'sermons', 'about', 'disciples', 'me', 'pathway', 'finance', 'office'];
-const tabFor = { prayer: 'home', online: 'home', disciples: 'home', about: 'home', sermons: 'watch', pathway: 'me', finance: 'me', office: 'me' };
+const views = ['home', 'watch', 'give', 'prayer', 'events', 'online', 'sermons', 'about', 'disciples', 'me', 'pathway', 'finance', 'office', 'securitycheck'];
+const tabFor = { prayer: 'home', online: 'home', disciples: 'home', about: 'home', sermons: 'watch', pathway: 'me', finance: 'me', office: 'me', securitycheck: 'me' };
 const route = () => { const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   views.forEach(x => $('v-' + x).classList.toggle('on', x === v));
   const cur = '#' + (tabFor[v] || v);
