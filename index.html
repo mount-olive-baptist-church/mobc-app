@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mount Olive App</title>
+<meta name="theme-color" content="#4b1d52">
+<meta name="description" content="The Mount Olive Baptist Church app: worship live, give, request prayer and stay connected.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mount Olive">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, dignified, plain-spoken; built for seniors first.
+   IDEA: the Sunday bulletin and the church door: times, welcome, and one clear way in.
+   PICTURE: a plum "worship card" on the home screen with the next service and a big Watch Live button.
+   COLOUR and TYPE: plum dominant, warm ivory ground, gold accent; Playfair Display titles, Source Sans 3 body at 18px.
+   LAYOUT: one phone column (max 560px), bottom tab bar with five large targets, big tiles under the card. */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f3,#1a1019);--card:light-dark(#ffffff,#26182a);--ink:light-dark(#22161f,#f4ecf2);--soft:light-dark(#5e4d5a,#c9b8c5);--line:light-dark(#e8dfe6,#3c2a3f);--plum:#4b1d52;--plum2:light-dark(#6d2f75,#c79bd0);--gold:#c99a2e;--alert:light-dark(#9b1c1c,#ff8a80);--alertbg:light-dark(#fdecec,#3a1416);--fs:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root.big{--fs:21px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+a{color:var(--plum2)}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px}
+.top .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top svg{flex:none}.top b{font-family:"Playfair Display",serif;font-size:20px;display:block;line-height:1.1}
+.top small{font-size:13px;opacity:.85}
+.tsize{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:10px;color:#fff;min-width:48px;min-height:44px;font-weight:700;cursor:pointer}
+</style>
+<header class="top"><div class="in">
+  <img src="icons/icon-192.png" width="44" height="44" alt="" style="border-radius:12px;flex:none">
+  <div><b>Mount Olive</b><small>Baptist Church · Hackensack</small></div>
+  <button class="tsize" id="tsize" aria-pressed="false" aria-label="Larger text">A+</button>
+</div></header>
+
+<style>
+.alert{background:var(--alertbg);border-left:6px solid var(--alert);border-radius:12px;padding:14px 16px;margin:16px 0 0}
+.alert b{display:block;color:var(--alert);font-size:1.05em}
+.alert p{margin:4px 0 0}
+.tag{display:inline-block;font-size:13px;color:var(--soft);margin-top:6px}
+</style>
+<main class="wrap">
+<div id="alerts" aria-live="polite"></div>
+
+<style>
+.view{display:none;padding-top:18px}.view.on{display:block}
+.hero{background:linear-gradient(160deg,var(--plum) 0%,#2e1033 100%);color:#fff;border-radius:20px;padding:22px 20px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:2px solid rgba(201,154,46,.35)}
+.hero .lbl{color:#e7c96f;font-weight:600;font-size:15px}
+.hero h1{font-size:clamp(28px,7vw,36px);margin:4px 0 6px}
+.hero p{margin:0 0 16px;opacity:.9}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:14px;border:0;text-decoration:none;font-weight:700;font-size:1.05em;cursor:pointer;padding:12px 18px;width:100%}
+.gold{background:var(--gold);color:#22161f}
+.plain{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:#e53935;box-shadow:0 0 0 0 rgba(229,57,53,.6);animation:p 1.6s infinite}
+@keyframes p{70%{box-shadow:0 0 0 10px rgba(229,57,53,0)}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:104px;cursor:pointer;text-align:left}
+.tile svg{color:var(--plum2)}.tile b{font-size:1.02em}.tile span{font-size:15px;color:var(--soft);line-height:1.3}
+h2{font-size:26px;margin:6px 0 12px}
+.sec{margin:26px 0 10px;font-size:20px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin:0 0 12px}
+.card p{margin:6px 0 0}.muted{color:var(--soft)}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row.g{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.row .t{font-weight:700;white-space:nowrap}
+.sample{font-size:13px;color:var(--soft);margin:4px 0 10px}
+.stack{display:grid;gap:10px}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-bottom:12px}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.list a{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 4px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.list a:first-child{border-top:0}.list a::after{content:"›";font-size:26px;color:var(--soft)}
+.dd{display:flex;gap:14px;align-items:center;background:light-dark(#f6eedd,#2f2417);border:1.5px solid var(--gold);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink)}
+.dd svg{flex:none;color:var(--gold)}.dd b{display:block;font-family:"Playfair Display",serif;font-size:21px}.dd span span{font-size:15px;color:var(--soft);line-height:1.35}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 52px;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:38px;height:38px;border-radius:50%;background:var(--plum);color:#e7c96f;font-weight:700;display:grid;place-items:center}
+.steps p{margin:2px 0 0;color:var(--soft)}
+</style>
+
+<section class="view" id="v-disciples">
+  <h2>Digital Disciples</h2>
+  <p>Mount Olive's online family. Wherever you live, you belong here: worship with us live, grow with us during the week and serve with us from anywhere.</p>
+  <button class="btn gold" id="checkinBtn" type="button">I worshiped online today</button>
+  <div id="checkinMsg" aria-live="polite"></div>
+  <p class="muted" style="font-size:15px;margin:8px 0 0">Your check-in lets us know you were with us, and someone from the church may reach out to welcome you.</p>
+  <h3 class="sec">Your path at Mount Olive</h3>
+  <div class="card"><ol class="steps">
+    <li><b>Worship live on Sundays</b><p>9:30 AM Eastern. Say hello to your church family in the YouTube live chat.</p></li>
+    <li><b>Check in each week</b><p>Tap "I worshiped online today" so we can pray for you and know you're with us.</p></li>
+    <li><b>Connect with a care contact</b><p>Share how to reach you, and a member will follow up with you personally.</p></li>
+    <li><b>Grow during the week</b><p>Join Bible Study and Coffee & Conversations on Zoom.</p></li>
+    <li><b>Give and serve from anywhere</b><p>Support the ministry online, and ask about ways to serve remotely.</p></li>
+  </ol></div>
+  <div class="stack">
+    <a class="btn plain" href="#pathway">See my discipleship path</a>
+    <a class="btn plain" href="#watch">Watch live worship</a>
+    <a class="btn plain" id="ddConnect" target="_blank" rel="noopener">Connect with a care contact</a>
+    <a class="btn plain" href="#online">Join an online class</a>
+    <a class="btn plain" href="#give">Give online</a>
+  </div>
+</section>
+
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="lbl" id="nextLbl">Next worship</div>
+    <h1 id="nextTitle">Sunday Morning Worship</h1>
+    <p id="nextWhen">Sundays at 9:30 AM · in person and online</p>
+    <a class="btn gold" href="#watch"><span class="dot" id="liveDot" hidden></span><span id="watchTxt">Watch Live</span></a>
+  </div>
+  <a class="dd" href="#disciples" style="margin-top:16px">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
+    <span><b>Digital Disciples</b><span>Our online family, wherever you live. Worship, check in and belong.</span></span>
+  </a>
+  <div id="nextStep"></div>
+  <div class="tiles">
+    <a class="tile" href="#give"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><b>Give</b><span>Tithes and offerings</span></a>
+    <a class="tile" href="#prayer"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M6 9h12"/></svg><b>Prayer</b><span>Send a request</span></a>
+    <a class="tile" href="#events"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>This Week</b><span>News and events</span></a>
+    <a class="tile" href="#online"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><b>Join Online</b><span>Bible study and classes</span></a>
+    <a class="tile" href="#sermons"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg><b>Sermons</b><span>Past services</span></a>
+    <a class="tile" href="#about"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg><b>About Us</b><span>Visit and connect</span></a>
+  </div>
+  <h3 class="sec">This week</h3>
+  <div id="homeNews"></div>
+  <a class="btn plain" href="#events">See all news and events</a>
+</section>
+
+<section class="view" id="v-watch">
+  <h2>Watch</h2>
+  <div id="player"></div>
+  <div class="stack">
+    <a class="btn gold" id="liveLink" target="_blank" rel="noopener">Open the live service on YouTube</a>
+    <a class="dd" href="#disciples" style="padding:12px 16px"><span><b style="font-size:18px">Worshiping online?</b><span>Check in with your Digital Disciples family and join the live chat.</span></span></a>
+    <a class="btn plain" id="pastLink" target="_blank" rel="noopener">Past services and other events</a>
+    <a class="btn plain" id="radioLink" target="_blank" rel="noopener">Listen on WMOC Online Radio</a>
+  </div>
+  <h3 class="sec">Sunday service guide</h3>
+  <div id="guide" class="card"></div>
+</section>
+
+<section class="view" id="v-give">
+  <h2>Give</h2>
+  <p>"Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver." <span class="muted">2 Corinthians 9:7</span></p>
+  <div class="stack">
+    <a class="btn gold" id="giveOnline" target="_blank" rel="noopener">Give online (secure, by Vanco)</a>
+    <div class="card"><b>Text to give</b><p>Text an amount, such as <b>$50</b>, to <a id="ttgLink"></a>.</p><p class="muted" id="ttgNum"></p></div>
+    <div class="card"><b>By mail or in person</b><p id="mailTo"></p><p class="muted">You can also use the mail slot at Door 1.</p></div>
+    <a class="btn plain" id="givePage" target="_blank" rel="noopener">More about giving at Mount Olive</a>
+  </div>
+</section>
+
+<section class="view" id="v-prayer">
+  <h2>Prayer and care</h2>
+  <p>You don't have to carry your burdens alone. Our prayer team reads every request and lifts you up in prayer.</p>
+  <div class="stack">
+    <a class="btn gold" id="prayLink" target="_blank" rel="noopener">Send a prayer request</a>
+    <div class="card"><b>Pastoral care</b><p>For hospital visits, homebound members, bereavement or urgent needs, call the church office.</p><p><a id="careCall"></a></p></div>
+    <div class="card"><b>Bereavement Support Group</b><p>2nd Thursday 6:30 PM · 4th Thursday 7:00 PM</p><p><a href="tel:+12016460808">(201) 646-0808</a></p></div>
+  </div>
+</section>
+
+<section class="view" id="v-events">
+  <h2>News and events</h2>
+  <div id="news"></div>
+  <h3 class="sec">Coming up</h3>
+  <div id="events" class="card"></div>
+  <h3 class="sec">Every week</h3>
+  <div id="weekly" class="card"></div>
+</section>
+
+<section class="view" id="v-online">
+  <h2>Join online</h2>
+  <p class="muted">Classes meet on Zoom. Tap to join, or call the church office for the link and dial-in number.</p>
+  <div id="classes"></div>
+  <a class="btn plain" id="onlineWatch" href="#watch">Sunday worship is on YouTube</a>
+</section>
+
+<section class="view" id="v-sermons">
+  <h2>Sermons</h2>
+  <p>Watch or listen to past services and sermons from Rev. Dr. John O. Page on our YouTube channel.</p>
+  <div class="stack">
+    <a class="btn gold" id="streamsLink" target="_blank" rel="noopener">Past services</a>
+    <a class="btn plain" id="channelLink" target="_blank" rel="noopener">Our YouTube channel</a>
+    <a class="btn plain" id="bibleLink" target="_blank" rel="noopener">Open the Bible</a>
+  </div>
+</section>
+
+<section class="view" id="v-about">
+  <h2>Mount Olive Baptist Church</h2>
+  <p><b id="tagline"></b><br><span class="muted" id="since"></span></p>
+  <p>A Christ-centered community focused on worship, spiritual growth, service and justice. Whether this is your first visit or you have worshiped with us for years, you are welcome here, in person or online.</p>
+  <div class="card"><b>Pastor</b><p id="pastor"></p></div>
+  <div class="card"><b>Visit us</b><p id="addr"></p><p><a id="mapLink" target="_blank" rel="noopener">Get directions</a></p><p><a id="callLink"></a> · <a id="mailLink"></a></p></div>
+  <div class="stack">
+    <a class="btn gold" id="connectLink" target="_blank" rel="noopener">I'm new: let's connect</a>
+    <a class="btn plain" id="serveLink" target="_blank" rel="noopener">Serving and membership</a>
+  </div>
+  <h3 class="sec">Follow Mount Olive</h3>
+  <div class="card list" id="follow"></div>
+  <h3 class="sec">This app</h3>
+  <div class="card">
+    <p id="installTip">Add this app to your home screen to open it in one tap.</p>
+    <button class="btn plain" id="installBtn" hidden>Install the app</button>
+    <button class="btn plain" id="alertBtn" style="margin-top:10px">Turn on alerts</button>
+    <p class="muted" id="alertMsg"></p>
+  </div>
+</section>
+
+<style>
+.field{display:block;margin:0 0 14px}.field span{display:block;font-weight:600;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:max(16px,1em);padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.field textarea{min-height:90px}.field small{color:var(--soft);font-size:14px}
+.badge{display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:700;background:light-dark(#f4ebf5,#33203a);color:var(--plum2)}
+.badge.wait{background:light-dark(#fff3d6,#3a2d12);color:light-dark(#7a5300,#f0c96a)}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--gold);border-radius:999px}
+.step{border-top:1px solid var(--line);padding:14px 0}.step:first-child{border-top:0}
+.step h3{font-family:"Source Sans 3",sans-serif;font-size:1.1em;display:flex;align-items:center;gap:10px}
+.step .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--plum);color:#e7c96f;font-size:16px}
+.step.done .n{background:var(--gold);color:#22161f}
+.step p{margin:4px 0 8px 44px;color:var(--soft)}.step .acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:44px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#22161f}
+.money{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.money b{text-align:right;white-space:nowrap}
+.note{font-size:14px;color:var(--soft)}
+.ok{color:light-dark(#1b6e3a,#7fd69c);font-weight:600}
+.err{color:var(--alert);font-weight:600}
+.split{display:flex;gap:8px;flex-wrap:wrap}.split .btn{flex:1 1 140px;width:auto}
+</style>
+
+<section class="view" id="v-me">
+  <h2>My Mount Olive</h2>
+  <div id="acct"></div>
+  <h3 class="sec">More</h3>
+  <div class="card list" id="meLinks">
+    <a href="#pathway">My discipleship path</a>
+    <a href="#disciples">Digital Disciples</a>
+    <a href="#finance">Financial summary (members)</a>
+    <a href="#about">About Mount Olive</a>
+    <a href="#office" id="officeLink" hidden>Church office tools</a>
+  </div>
+</section>
+
+<section class="view" id="v-pathway">
+  <h2>Your path at Mount Olive</h2>
+  <p>Six steps for growing as a disciple of Jesus Christ, whether you worship in Hackensack or online. Mark each step as you take it.</p>
+  <div class="card"><b id="pathCount">0 of 6 steps</b><div class="bar"><i id="pathBar" style="width:0%"></i></div><span class="note" id="pathNote"></span></div>
+  <div class="card" id="pathSteps"></div>
+</section>
+
+<section class="view" id="v-finance">
+  <h2>Financial summary</h2>
+  <p class="muted">For approved members of Mount Olive Baptist Church. Prepared by the finance ministry.</p>
+  <div id="financeBox"></div>
+</section>
+
+<section class="view" id="v-office">
+  <h2>Church office tools</h2>
+  <div id="officeBox"></div>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;color:var(--soft);font-size:13px;font-weight:600;border-radius:12px}
+.tabs a[aria-current=page]{color:var(--plum2);background:light-dark(#f4ebf5,#33203a)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:9}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.sheet ol{padding-left:1.3em}.sheet li{margin:8px 0}
+</style>
+<nav class="tabs" aria-label="Main"><div class="in">
+  <a href="#home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v10H3z"/></svg>Home</a>
+  <a href="#watch"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>Watch</a>
+  <a href="#give"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Give</a>
+  <a href="#events"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>Events</a>
+  <a href="#me"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</a>
+</div></nav>
+
+<div class="sheet" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosT"><div class="box">
+  <h3 id="iosT">Add Mount Olive to your iPhone</h3>
+  <ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from your home screen and tap <b>Turn on alerts</b>.</li></ol>
+  <button class="btn gold" id="iosClose">Got it</button>
+</div></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="members.js"></script>
+</body>
+</html>
