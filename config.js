@@ -27,7 +27,7 @@ window.MOBC = {
 
   /* Member features (sign-in, check-ins, pathway, financial summary). Paste the church's Firebase web settings here.
      Until these are filled in, the Me screen offers a preview with sample data. */
-  firebase: { apiKey: "", authDomain: "", projectId: "", appId: "" },
+  firebase: { apiKey: "AIzaSyDtFc5V2c855Sz-QOOOzb9nRWrMUEi30-Q", authDomain: "mobc-app.firebaseapp.com", projectId: "mobc-app", storageBucket: "mobc-app.firebasestorage.app", messagingSenderId: "831270947500", appId: "1:831270947500:web:3144bb67b5471f755ead09" },
 
   /* Discipleship pathway (draft for Pastor Page to edit). Each step's key must stay the same once members start using it. */
   pathway: [
