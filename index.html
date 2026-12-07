@@ -58,6 +58,7 @@ a{color:var(--plum2)}button{font:inherit;color:inherit}
 <style>
 .view{display:none;padding-top:18px}.view.on{display:block}
 .hero{background:linear-gradient(160deg,var(--plum) 0%,#4a1f30 100%);color:#fff;border-radius:20px;padding:22px 20px;position:relative;overflow:hidden}
+.hero.photo{background-size:cover;background-position:center 40%;padding-top:64px}
 .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;border:2px solid rgba(200,154,59,.35)}
 .hero .lbl{color:#e8c878;font-weight:600;font-size:15px}
 .hero h1{font-size:clamp(28px,7vw,36px);margin:4px 0 6px}
@@ -125,6 +126,8 @@ h2{font-size:26px;margin:6px 0 12px}
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>
     <span><b>Digital Disciples</b><span>Our online family, wherever you live. Worship, check in and belong.</span></span>
   </a>
+  <div id="devoCard"></div>
+  <div id="pastorCard"></div>
   <div id="nextStep"></div>
   <div class="tiles">
     <a class="tile" href="#give"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg><b>Give</b><span>Tithes and offerings</span></a>
@@ -133,6 +136,8 @@ h2{font-size:26px;margin:6px 0 12px}
     <a class="tile" href="#online"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><b>Join Online</b><span>Bible study and classes</span></a>
     <a class="tile" href="#sermons"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg><b>Sermons</b><span>Past services</span></a>
     <a class="tile" href="#about"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6"/></svg><b>About Us</b><span>Visit and connect</span></a>
+    <a class="tile" href="#pastor"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg><b>From the Pastor</b><span>A word for the week</span></a>
+    <a class="tile" href="#gifts"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><b>My Gifts</b><span>Find where you fit</span></a>
   </div>
   <h3 class="sec">This week</h3>
   <div id="homeNews"></div>
@@ -204,7 +209,7 @@ h2{font-size:26px;margin:6px 0 12px}
   <h2>Mount Olive Baptist Church</h2>
   <p><b id="tagline"></b><br><span class="muted" id="since"></span></p>
   <p>A Christ-centered community focused on worship, spiritual growth, service and justice. Whether this is your first visit or you have worshiped with us for years, you are welcome here, in person or online.</p>
-  <div class="card"><b>Pastor</b><p id="pastor"></p></div>
+  <div class="card" style="display:flex;gap:14px;align-items:center"><img id="pastorPhoto" alt="Rev. Dr. John O. Page" width="96" height="96" style="width:96px;height:96px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)" hidden><span><b>Pastor</b><p id="pastor"></p><a href="#pastor" style="font-size:15px">Read From the Pastor</a></span></div>
   <div class="card"><b>Visit us</b><p id="addr"></p><p><a id="mapLink" target="_blank" rel="noopener">Get directions</a></p><p><a id="callLink"></a> · <a id="mailLink"></a></p></div>
   <div class="stack">
     <a class="btn gold" id="connectLink" target="_blank" rel="noopener">I'm new: let's connect</a>
@@ -237,10 +242,34 @@ h2{font-size:26px;margin:6px 0 12px}
 .chip.on{background:var(--gold);border-color:var(--gold);color:#22161f}
 .money{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.money b{text-align:right;white-space:nowrap}
 .note{font-size:14px;color:var(--soft)}
+.pic{display:block;width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:0 0 10px;background:var(--line)}
+.msg{white-space:pre-line}
+.devo h4{font-family:Montserrat,sans-serif;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:16px 0 4px}
+#devoDays .chip{flex:1 1 0;justify-content:center;padding:0 6px;flex-direction:column;line-height:1.1;min-height:52px}
+#devoDays .chip small{font-weight:400;font-size:12px}
+#devoDays .chip[disabled]{opacity:.45;cursor:default}
 .ok{color:light-dark(#1b6e3a,#7fd69c);font-weight:600}
 .err{color:var(--alert);font-weight:600}
 .split{display:flex;gap:8px;flex-wrap:wrap}.split .btn{flex:1 1 140px;width:auto}
 </style>
+
+<section class="view" id="v-devotional">
+  <h2>Daily devotional</h2>
+  <p class="muted" id="devoSub">Five days with Sunday's sermon, Monday to Friday.</p>
+  <div id="devoDays" class="split" style="margin:0 0 12px"></div>
+  <div id="devoBox"></div>
+  <div id="devoOld"></div>
+</section>
+
+<section class="view" id="v-pastor">
+  <h2>From the Pastor</h2>
+  <div id="pastorBox"></div>
+</section>
+
+<section class="view" id="v-gifts">
+  <h2>Discover your spiritual gifts</h2>
+  <div id="giftsBox"></div>
+</section>
 
 <section class="view" id="v-me">
   <h2>My Mount Olive</h2>
@@ -248,6 +277,8 @@ h2{font-size:26px;margin:6px 0 12px}
   <h3 class="sec">More</h3>
   <div class="card list" id="meLinks">
     <a href="#pathway">My discipleship path</a>
+    <a href="#devotional">Daily devotional</a>
+    <a href="#gifts">My spiritual gifts</a>
     <a href="#disciples">Digital Disciples</a>
     <a href="#finance">Financial summary (members)</a>
     <a href="#about">About Mount Olive</a>
@@ -308,5 +339,6 @@ h2{font-size:26px;margin:6px 0 12px}
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="members.js"></script>
+<script src="gifts.js"></script>
 </body>
 </html>

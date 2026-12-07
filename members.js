@@ -7,7 +7,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
 const FB = C.firebase || {};
-const configured = !!(FB.apiKey && FB.projectId);
+const inFrame = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const configured = !!(FB.apiKey && FB.projectId) && !inFrame;
 const S = { mode: configured ? 'loading' : 'off', demo: false, user: null, profile: null, auth: null, db: null, msg: '', needEmail: false };
 
 const pad = n => String(n).padStart(2, '0');
@@ -51,7 +52,7 @@ const startFirebase = async () => {
     await loadScript(base + 'firebase-app-compat.js');
     await Promise.all([loadScript(base + 'firebase-auth-compat.js'), loadScript(base + 'firebase-firestore-compat.js')]);
     firebase.initializeApp(FB); S.auth = firebase.auth(); S.db = firebase.firestore(); S.mode = 'live';
-  } catch (e) { S.mode = 'off'; S.msg = 'Member sign-in could not load. Check your internet connection and try again.'; render(); return; }
+  } catch (e) { S.mode = 'off'; S.msg = inFrame ? 'Sign-in works only on the app\'s own web address. This is a preview.' : 'Member sign-in could not load. Check your internet connection and try again.'; render(); return; }
   if (S.auth.isSignInWithEmailLink(location.href)) {
     const email = store.get('mobc-email');
     if (email) await finishLink(email, location.href); else { S.needEmail = true; }
@@ -289,6 +290,10 @@ const render = () => { renderAccount(); renderPathway(); renderNextStep(); const
   const so = $('signOut'); if (so) so.onclick = async () => { if (S.demo) { S.demo = false; render(); return; } await S.auth.signOut(); }; };
 window.addEventListener('mobc:route', e => { if (e.detail === 'finance') renderFinance(); if (e.detail === 'office') renderOffice(); if (e.detail === 'disciples') $('checkinMsg').innerHTML = ''; });
 $('checkinBtn').addEventListener('click', onCheckin);
+/* Spiritual gifts: share the profile with the sign-up form, save top gifts, and mark the Serve step */
+window.MOBC_PROFILE = () => { const p = profile(); return p && !S.demo ? { name: p.name, phone: p.phone, email: p.email || (S.user && S.user.email) } : null; };
+window.addEventListener('mobc:gifts', async e => { if (S.profile && live()) { try { await S.db.collection('users').doc(S.user.uid).update({ gifts: e.detail, giftsAt: firebase.firestore.FieldValue.serverTimestamp() }); S.profile.gifts = e.detail; } catch (err) {} } });
+window.addEventListener('mobc:serve', () => { if (!doneMap().serve) toggleStep('serve'); });
 $('scRun').addEventListener('click', runSecurityCheck);
 render();
 if (configured) startFirebase();

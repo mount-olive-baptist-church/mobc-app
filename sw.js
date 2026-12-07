@@ -1,6 +1,6 @@
 /* Keeps the app shell available offline. Content from the App Control Sheet is always fetched fresh. */
-const CACHE = 'mobc-v5';
-const SHELL = ['./', './index.html', './config.js', './app.js', './members.js', './manifest.json', './icons/icon-192.png', './icons/logo.png', './icons/icon-512.png'];
+const CACHE = 'mobc-v7';
+const SHELL = ['./', './index.html', './config.js', './app.js', './members.js', './gifts.js', './manifest.json', './icons/icon-192.png', './icons/logo.png', './icons/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

@@ -29,6 +29,12 @@ window.MOBC = {
      Until these are filled in, the Me screen offers a preview with sample data. */
   firebase: { apiKey: "AIzaSyDtFc5V2c855Sz-QOOOzb9nRWrMUEi30-Q", authDomain: "mobc-app.firebaseapp.com", projectId: "mobc-app", storageBucket: "mobc-app.firebasestorage.app", messagingSenderId: "831270947500", appId: "1:831270947500:web:3144bb67b5471f755ead09" },
 
+  /* Photos, loaded from the church website. Swap any address to change a photo. */
+  images: {
+    hero: "https://mountolivebaptist.org/wp-content/uploads/revslider/video-media/MOBC-Drone-View-10062016_98.jpeg",
+    pastor: "https://mountolivebaptist.org/wp-content/uploads/2026/10/pastor-john-o-page-2026.jpg"
+  },
+
   /* Discipleship pathway (draft for Pastor Page to edit). Each step's key must stay the same once members start using it. */
   pathway: [
     { key: "connect", title: "Connect", text: "Let us know you're here. Create your profile so a member of our care team can welcome you by name.",
@@ -36,9 +42,9 @@ window.MOBC = {
     { key: "worship", title: "Worship", text: "Worship with us every Lord's Day, in the sanctuary or online. Online? Check in each week.",
       actions: [["Watch live", "#watch"], ["Check in online", "#disciples"]] },
     { key: "grow", title: "Grow", text: "Study the Word with others: Wednesday Bible Study, Senior Bible Study or Coffee & Conversations.",
-      actions: [["Join a class", "#online"]] },
+      actions: [["Daily devotional", "#devotional"], ["Join a class", "#online"]] },
     { key: "serve", title: "Serve", text: "Discover your spiritual gifts and use them in a ministry, in person or remotely.",
-      actions: [["Serving and membership", "serve"], ["Call the office", "call"]] },
+      actions: [["Find my spiritual gifts", "#gifts"], ["Serving and membership", "serve"]] },
     { key: "give", title: "Give", text: "Practice faithful, cheerful giving that supports the mission of Mount Olive.",
       actions: [["Give online", "#give"]] },
     { key: "go", title: "Go", text: "Invite someone to worship and share what God is doing in your life.",
@@ -73,7 +79,7 @@ window.MOBC = {
     /* Digital Disciples weekly check-in form. Until it exists, the button opens the connect form. */
     onlineCheckin: "",
     connectForm:"https://docs.google.com/forms/d/e/1FAIpQLScl2bJwnOIzUMKmPBB7m9rV4EDfuGPcxNq0kDrLekBlsiWhVA/viewform",
-    prayerForm: "https://drive.google.com/open?id=1khxb3o32ltS5BX-H4YCUZe_1UJmJm4SCfQ0oH63Tkrs",
+    prayerForm: "https://docs.google.com/forms/d/e/1FAIpQLSfQcvdlLkE66ck-DW0FxVG9ftvEUdlOLon5NTBPPn83N-Vqsg/viewform",
     youtube: "https://www.youtube.com/@MountOliveBaptistChurch",
     youtubeLive: "https://www.youtube.com/@MountOliveBaptistChurch/live",
     youtubeStreams: "https://www.youtube.com/@MountOliveBaptistChurch/streams",
@@ -100,6 +106,12 @@ window.MOBC = {
       { date: "2026-12-09", time: "7:00 PM", title: "Prayer Meeting & Bible Study", place: "Zoom" },
       { date: "2026-12-10", time: "12:00 PM", title: "Coffee & Conversations", place: "Zoom" },
       { date: "2026-12-24", time: "7:00 PM", title: "Christmas Eve service", place: "Sanctuary and online" }
+    ],
+    devotional: [
+      { date: "2026-12-07", sermon: "Sample sermon", title: "Sample: Arise and shine", read: "Isaiah 60:1-3", devotion: "This is where Monday's devotional appears.\nThe Sermon Kit fills in five days, Monday to Friday, on the Devotional tab of the App Control Sheet.", reflect: "Where is God calling you to rise this week?", pray: "Lord, let your light shine through me today. Amen.", image: "" }
+    ],
+    pastor: [
+      { date: "2026-12-04", title: "Sample: A word for the week", message: "Church, this is where a message from the Pastor appears. Add a row to the Pastor tab of the App Control Sheet and it shows here within a minute.", scripture: "Isaiah 60:1", image: "" }
     ],
     guide: [
       { part: "Call to Worship", detail: "" },
